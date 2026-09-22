@@ -425,3 +425,39 @@ Before shipping to production:
 Released for **educational use**. Built as a graduate-level capstone for
 a Big Data / Business Intelligence course; feel free to read, run, and
 adapt for study.
+
+---
+
+## Data Preprocessing Pipeline (`data-preprocessing/`)
+
+The `data-preprocessing/` subfolder contains the notebooks that generate all
+the CSV files consumed by the Django apps under `app_*/dataset/`. It was
+previously a standalone repo (`bda-news-data-preprocessing`) and was merged
+in on 2026-09-22 so the whole data-to-website pipeline lives in one place.
+
+### Notebook Chain
+
+Run in numeric order to reproduce the data files from scratch:
+
+| # | Notebook | Purpose |
+|---|---|---|
+| 01 | `01-10-Step1-Crawl news for all 11 categories copy.ipynb` | Scrape CNA (中央通訊社) movie-related news via `agentm.tw` |
+| 02 | `02-20-Step2-Tokenize news and save-ckip-transformers.ipynb` | Chinese tokenization + POS tagging + NER via CKIP Transformers |
+| 03 | `03-30-Step3-Count top 200 keyword for each category.ipynb` | Compute top-200 keywords per category |
+| 04 | `04-04-.ipynb` | Additional processing step |
+| 05 | `05-10-Who is  the most popular yesterday.ipynb` | Extract yesterday's most-mentioned people (feeds `/topyesterday/`) |
+
+### Output → Downstream Apps
+
+| CSV | Consumed by Django app |
+|---|---|
+| `cna_category_news.csv` | (raw source, staging) |
+| `cna_news_preprocessed*.csv` | `app_top_person`, `app_top_research`, `app_top_yesterday`, `app_news_rcmd_bert` |
+| `cna_news_topkey_with_category_via_token_pos.csv` | `app_top_keyword` |
+| `popular-PERSON-yesterday.csv`, `popular-WORK_OF_ART-of-yesterday.csv` | `app_top_yesterday` |
+
+### Requirements
+
+Distinct from the Django `requirements.txt`. See
+`data-preprocessing/requirements.txt` for the notebook-side dependencies
+(`pandas`, `ckip-transformers`, `requests`, `beautifulsoup4`, etc.).
