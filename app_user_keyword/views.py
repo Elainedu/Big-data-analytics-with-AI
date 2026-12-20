@@ -1,126 +1,97 @@
-from django.shortcuts import render
-import pandas as pd
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
+import re
+from collections import defaultdict
 from datetime import datetime, timedelta
 
-# (1) we can load data using read_csv()
-# global variable
-# df = pd.read_csv('dataset/news_dataset_preprocessed_for_django.csv', sep='|')
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
 
-# (2) we can load data using reload_df_data() function
-def load_df_data():
-    # df is a global variable
-    global  df
-    df = pd.read_csv('app_user_keyword/dataset/cna_news_preprocessed.csv', sep='|')
+from website_configs.mongo_utils import get_collection, COL_NEWS
 
-# We should reload df when necessary
-load_df_data() 
+NEWS_CATEGORIES = ['電影新聞', '影集新聞', '電影影評', '電影專題', '全部']
 
-# hoem page
+
 def home(request):
     return render(request, 'app_user_keyword/home.html')
 
-# When POST is used, make this function be exempted from the csrf 
+
 @csrf_exempt
 def api_get_top_userkey(request):
-    # (1) get keywords, category, condition, and weeks passed from frontend
-    userkey = request.POST.get('userkey')
-    cate = request.POST.get('cate')
-    cond = request.POST.get('cond')
-    weeks = int(request.POST.get('weeks'))
-    key = userkey.split()
-    
-    # (2) make df_query global, so it can be used by other functions
-    global  df_query 
+    userkey  = request.POST.get('userkey', '')
+    cate     = request.POST.get('cate', '全部')
+    cond     = request.POST.get('cond', 'or')
+    weeks    = int(request.POST.get('weeks', 4))
+    keywords = userkey.split()
 
-    # (3) filter dataframe
-    df_query = filter_dataFrame(key, cond, cate,weeks)
-    #print(len(df_query))
+    col  = get_collection(COL_NEWS)
+    docs = _query_news(col, keywords, cond, cate, weeks)
 
-    # (4) get frequency data
-    key_freq_cat, key_occurrence_cat = count_keyword(df_query, key)
-    print(key_occurrence_cat)
-    
-    # (5) get line chart data
-    # key_time_freq = [
-    # '{"x": "2019-03-07", "y": 2}',
-    # '{"x": "2019-03-08", "y": 2}',
-    # '{"x": "2019-03-09", "y": 13}']
-    key_time_freq = get_keyword_time_based_freq(df_query)
+    key_occurrence_cat, key_freq_cat = _count_keyword(docs, keywords)
+    key_time_freq = _time_series(docs)
 
-    # (6) response all data to frontend home page
-    response = {
-    'key_occurrence_cat': key_occurrence_cat,
-    'key_freq_cat': key_freq_cat,
-    'key_time_freq': key_time_freq, }
-
-    return JsonResponse(response)
-
-def filter_dataFrame(user_keywords, cond, cate, weeks):
-
-    # end date: the date of the latest record of news
-    end_date = df.date.max()
-    
-    # start date
-    start_date = (datetime.strptime(end_date, '%Y-%m-%d').date() - timedelta(weeks=weeks)).strftime('%Y-%m-%d')
-
-    # proceed filtering
-    if (cate == "全部") & (cond == 'and'):
-        query_df = df[(df.date >= start_date) & (df.date <= end_date) 
-            & df.tokens_v2.apply(lambda text: all((qk in text) for qk in user_keywords))]
-    elif (cate == "全部") & (cond == 'or'):
-        query_df = df[(df['date'] >= start_date) & (df['date'] <= end_date) 
-            & df.tokens_v2.apply(lambda text: any((qk in text) for qk in user_keywords))]
-    elif (cond == 'and'):
-        query_df = df[(df.category == cate) 
-            & (df.date >= start_date) & (df.date <= end_date) 
-            & df.tokens_v2.apply(lambda text: all((qk in text) for qk in user_keywords))]
-    elif (cond == 'or'):
-        query_df = df[(df.category == cate) 
-            & (df['date'] >= start_date) & (df['date'] <= end_date) 
-            & df.tokens_v2.apply(lambda text: any((qk in text) for qk in user_keywords))]
-    return query_df
+    return JsonResponse({
+        'key_occurrence_cat': key_occurrence_cat,
+        'key_freq_cat':       key_freq_cat,
+        'key_time_freq':      key_time_freq,
+    })
 
 
-# ** How many pieces of news were the keyword(s) mentioned in?
-# ** How many times were the keyword(s) mentioned?
+def _date_range(col, weeks):
+    latest = col.find_one(sort=[('date', -1)])
+    if not latest:
+        return None, None
+    end_date   = latest['date']
+    start_date = (datetime.strptime(end_date, '%Y-%m-%d') - timedelta(weeks=weeks)).strftime('%Y-%m-%d')
+    return start_date, end_date
 
-# For the df_query, count the occurence and frequency for every category:
-# (1) cate_occurence={}  number of pieces containing the keywords
-# (2) cate_freq={}       number of times the keywords were mentioned
 
-news_categories = ['電影新聞','影集新聞','電影影評','電影專題','全部']
+def _query_news(col, keywords, cond, cate, weeks):
+    start_date, end_date = _date_range(col, weeks)
+    if not start_date:
+        return []
 
-def count_keyword(query_df, user_keywords):
-    cate_occurence={}
-    cate_freq={}
+    query = {'date': {'$gte': start_date, '$lte': end_date}}
+    if cate != '全部':
+        query['category'] = cate
 
-    for cate in news_categories:
-        cate_occurence[cate]=0
-        cate_freq[cate]=0
+    # Search in content (supports both Chinese and English keywords)
+    if keywords:
+        if cond == 'and':
+            query['$and'] = [{'content': {'$regex': re.escape(kw)}} for kw in keywords]
+        else:
+            pattern = '|'.join(re.escape(kw) for kw in keywords)
+            query['content'] = {'$regex': pattern}
 
-    for idx, row in query_df.iterrows():
-        # count number of news
-        cate_occurence[row.category] += 1
-        cate_occurence['全部'] += 1
-        
-        # count user keyword frequency by checking every word in tokens_v2
-        tokens = eval(row.tokens_v2)
-        freq =  len([word for word in tokens if (word in user_keywords)])
-        cate_freq[row.category] += freq
-        cate_freq['全部'] += freq
-        
-    return cate_freq, cate_occurence
+    return list(col.find(query, {'_id': 0, 'date': 1, 'category': 1, 'tokens_v2': 1, 'content': 1}))
 
-def get_keyword_time_based_freq(df_query):
-    date_samples = df_query.date
-    query_freq = pd.DataFrame({'date_index': pd.to_datetime(date_samples), 'freq': [1 for _ in range(len(df_query))]})
-    data = query_freq.groupby(pd.Grouper(key='date_index', freq='D')).sum()
-    time_data = []
-    for i, idx in enumerate(data.index):
-        row = {'x': idx.strftime('%Y-%m-%d'), 'y': int(data.iloc[i].freq)}
-        time_data.append(row)
-    return time_data
 
-print("app_user_keyword was loaded!")
+def _count_keyword(docs, keywords):
+    occurrence = {c: 0 for c in NEWS_CATEGORIES}
+    freq       = {c: 0 for c in NEWS_CATEGORIES}
+
+    for doc in docs:
+        cate    = doc.get('category', '')
+        content = doc.get('content', '')
+        tokens  = doc.get('tokens_v2', [])
+
+        if cate in occurrence:
+            occurrence[cate] += 1
+        occurrence['全部'] += 1
+
+        # Count keyword appearances in content
+        kw_count = sum(content.count(kw) for kw in keywords)
+        if cate in freq:
+            freq[cate] += kw_count
+        freq['全部'] += kw_count
+
+    return occurrence, freq
+
+
+def _time_series(docs):
+    count_by_date = defaultdict(int)
+    for doc in docs:
+        count_by_date[doc['date']] += 1
+    return [{'x': d, 'y': c} for d, c in sorted(count_by_date.items())]
+
+
+print("app_user_keyword loaded (MongoDB)")

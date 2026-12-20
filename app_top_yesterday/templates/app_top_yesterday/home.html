@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>輿情分析系統</title>
+    <title>昨日熱搜</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
@@ -20,11 +20,12 @@
             <!-- Here insert the navigation bar -->
             {%include 'navbar.html'%}
 
-            <div class="col-lg-12">
-
-                <h1>熱門人物</h1>
-                <p>哪個人物被報導最多次?</p>
-            </div>
+            <div class="col-lg-12 mb-3">
+  <div class="page-header">
+    <h1>昨日熱搜</h1>
+    <p>昨天哪些關鍵字被報導最多次?</p>
+  </div>
+</div>
 
             <!-- column col-lg-6 card -->
             <div class="col-lg-6 mb-5">
@@ -106,13 +107,7 @@
         </div> <!-- row -->
     </div> <!-- container -->
 
-</body>
 
-</html>
-
-
-<!-- jQuery js-->
-<script src="https://code.jquery.com/jquery-3.1.0.min.js"></script>
 <!-- chartjs js-->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
 
@@ -136,10 +131,8 @@
         const topk = $("input[name='topkradio']:checked").val();
 
         $.ajax({
-            type: "POST", //or GET
-            //url: "/topperson/api_get_topPerson/",
-            //url: "http://163.18.23.21:8000/topperson/api_get_topPerson/",
-            url: "http://127.0.0.1:8000/topyesterday/api_get_topYesterday/",
+            type: "POST",
+            url: "api_get_topYesterday/",
             data: {
                 "news_category": cate,
                 "topk": topk
@@ -240,3 +233,5 @@ function showChart(chart_data) {
 } //show chart function
 
 </script>
+</body>
+</html>

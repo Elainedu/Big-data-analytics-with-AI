@@ -1,71 +1,116 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>新聞分析</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Optional JavaScript -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>新聞全文搜尋</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" />
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
 </head>
 <body>
-    <div class="container mt-5">
-        <h1>新聞分析</h1>
-        <form id="newsForm" method="post" class="mb-4">
-            <div class="mb-3">
-                <label for="titleOrContent" class="form-label">輸入標題或新聞內容</label>
-                <input type="text" class="form-control" id="titleOrContent" name="titleOrContent" required>
-            </div>
-            <button type="submit" class="btn btn-primary">分析</button>
-        </form>
+<div class="container">
+  <div class="row">
+    {% include 'navbar.html' %}
 
-        <!-- 這裡將顯示分析結果 -->
-        <div id="analysisResult" style="display: none;">
-            <h2 id="newsTitle"></h2>
-            <p id="newsContent"></p>
-            <p id="newsSummary"></p>
-            <p><strong>情緒分析:</strong> <span id="newsSentiment"></span></p>
-            <a id="newsLink" href="#" target="_blank">閱讀原文</a>
-            <div id="keywordsChartContainer"></div>
-        </div>
+    <div class="col-lg-12 mb-3">
+      <h1 class="mb-1">新聞全文搜尋</h1>
+      <p class="text-muted mb-0">輸入關鍵字，搜尋標題或內文含有該字詞的新聞。</p>
     </div>
 
-    <script>
-        $(document).ready(function() {
-            $('#newsForm').submit(function(event) {
-                event.preventDefault();
-                var titleOrContent = $('#titleOrContent').val();
+    <div class="col-lg-12 mb-3">
+      <div class="input-group">
+        <input type="text" id="inputKeyword" class="form-control"
+               placeholder="輸入關鍵字，例如：選舉、AI、氣候" />
+        <div class="input-group-append">
+          <button id="btnSearch" class="btn btn-primary" type="button">
+            <span id="btnSpinner" class="spinner-border spinner-border-sm mr-1 d-none" role="status" aria-hidden="true"></span>
+            搜尋
+          </button>
+        </div>
+      </div>
+    </div>
 
-                // 這裡的 URL 應該替換成你的 Django 後端處理 URL
-                $.ajax({
-                    type: 'POST',
-                    url: "http://127.0.0.1:8000//topresearch/api_get_topResearch/", // Django 後端 URL
-                    data: {
-                        "title_or_content": titleOrContent,
-                        
-                    },
-                    success: function(response) {
-                        // 根據響應更新頁面元素
-                        $('#newsTitle').text(response.title);
-                        $('#newsContent').text(response.content);
-                        $('#newsSummary').text(response.summary);
-                        $('#newsSentiment').text(response.sentiment);
-                        $('#newsLink').attr('href', response.link);
+    <div class="col-lg-12 mb-3" id="statusBox" style="display:none;"></div>
 
-                        // 將長條圖的 Base64 字符串設置為 img 標籤的 src
-                        var imgHtml = '<img src="data:image/png;base64,' + response.keywords_chart + '" class="img-fluid" />';
-                        $('#keywordsChartContainer').html(imgHtml);
+    <div class="col-lg-12" id="resultsArea"></div>
+  </div>
+</div>
 
-                        // 顯示分析結果容器
-                        $('#analysisResult').show();
-                    },
-                    error: function() {
-                        alert('分析失敗，請重試！');
-                    }
-                });
-            });
+<script>
+  function setStatus(msg, type) {
+    const box = $('#statusBox');
+    box.attr('class', 'col-lg-12 mb-3 alert alert-' + (type || 'info'));
+    box.text(msg).show();
+  }
+
+  function clearStatus() {
+    $('#statusBox').hide();
+  }
+
+  function renderSentimentBadge(sentiment) {
+    if (!sentiment) return '';
+    const s = String(sentiment).trim();
+    if (s === '正面' || s === 'positive' || s === '1') return '<span class="badge badge-success ml-1">正面</span>';
+    if (s === '負面' || s === 'negative' || s === '0') return '<span class="badge badge-danger ml-1">負面</span>';
+    return '<span class="badge badge-secondary ml-1">' + s + '</span>';
+  }
+
+  function doSearch() {
+    const keyword = $('#inputKeyword').val().trim();
+    if (!keyword) { setStatus('請輸入關鍵字', 'warning'); return; }
+
+    $('#btnSearch').prop('disabled', true);
+    $('#btnSpinner').removeClass('d-none');
+    clearStatus();
+    $('#resultsArea').empty();
+
+    $.ajax({
+      type: 'POST',
+      url: 'api_get_topResearch/',
+      data: { title_or_content: keyword },
+      timeout: 15000,
+      success: function (res) {
+        $('#btnSearch').prop('disabled', false);
+        $('#btnSpinner').addClass('d-none');
+
+        if (!res.ok) {
+          setStatus(res.error || '搜尋失敗', 'warning');
+          return;
+        }
+
+        setStatus('共找到 ' + res.total + ' 筆，顯示前 ' + res.results.length + ' 筆結果。', 'success');
+
+        const area = $('#resultsArea');
+        res.results.forEach(function (item) {
+          const card = $('<div class="card mb-3"></div>');
+          const header = $('<div class="card-header d-flex justify-content-between align-items-center"></div>');
+          header.append('<strong>' + $('<span>').text(item.title).html() + '</strong>');
+          header.append(renderSentimentBadge(item.sentiment));
+          card.append(header);
+
+          const body = $('<div class="card-body"></div>');
+          if (item.summary) {
+            body.append('<p class="text-muted mb-2"><strong>摘要：</strong>' + $('<span>').text(item.summary).html() + '</p>');
+          }
+          body.append('<p class="mb-0">' + $('<span>').text(item.content).html() + '</p>');
+          card.append(body);
+          area.append(card);
         });
-    </script>
+      },
+      error: function () {
+        $('#btnSearch').prop('disabled', false);
+        $('#btnSpinner').addClass('d-none');
+        setStatus('連線失敗，請稍後再試。', 'danger');
+      }
+    });
+  }
+
+  $('#btnSearch').on('click', doSearch);
+  $('#inputKeyword').on('keypress', function (e) {
+    if (e.which === 13) doSearch();
+  });
+</script>
 </body>
 </html>

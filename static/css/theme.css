@@ -1,0 +1,186 @@
+/* ── Global Reset & Base ─────────────────────────────────── */
+body {
+  background: linear-gradient(135deg, #f0f4f8 0%, #e8edf2 100%);
+  min-height: 100vh;
+  font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  color: #2d3748;
+}
+
+/* ── Navbar ──────────────────────────────────────────────── */
+.navbar {
+  background: linear-gradient(90deg, #1a237e 0%, #283593 60%, #3949ab 100%) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: .5px;
+  color: #fff !important;
+}
+.navbar .nav-link,
+.navbar .dropdown-toggle {
+  color: rgba(255,255,255,.88) !important;
+  font-size: .9rem;
+  transition: color .2s;
+}
+.navbar .nav-link:hover,
+.navbar .dropdown-toggle:hover {
+  color: #fff !important;
+}
+.navbar .dropdown-menu {
+  background: #283593;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.3);
+  min-width: 180px;
+}
+.navbar .dropdown-item {
+  color: rgba(255,255,255,.85);
+  font-size: .88rem;
+  padding: .45rem 1.2rem;
+  transition: background .2s;
+}
+.navbar .dropdown-item:hover {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+}
+.navbar .dropdown-header {
+  color: rgba(255,255,255,.5);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: .5rem 1.2rem .2rem;
+}
+.navbar .dropdown-divider {
+  border-color: rgba(255,255,255,.15);
+}
+.navbar .active > .nav-link,
+.navbar .active > .dropdown-toggle {
+  color: #fff !important;
+  font-weight: 600;
+}
+
+/* ── Page header ─────────────────────────────────────────── */
+.page-header {
+  background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+  color: #fff;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 12px rgba(26,35,126,.25);
+}
+.page-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0 0 .25rem;
+}
+.page-header p {
+  margin: 0;
+  opacity: .85;
+  font-size: .9rem;
+}
+
+/* ── Cards ───────────────────────────────────────────────── */
+.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  overflow: hidden;
+  transition: box-shadow .2s;
+}
+.card:hover {
+  box-shadow: 0 6px 20px rgba(0,0,0,.13);
+}
+.card-header {
+  background: linear-gradient(90deg, #1565c0, #1976d2);
+  color: #fff;
+  border: none;
+  padding: .75rem 1.25rem;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+.card-header.green  { background: linear-gradient(90deg, #1b5e20, #388e3c); }
+.card-header.teal   { background: linear-gradient(90deg, #004d40, #00897b); }
+.card-header.purple { background: linear-gradient(90deg, #4a148c, #7b1fa2); }
+.card-header.orange { background: linear-gradient(90deg, #bf360c, #e64a19); }
+.card-header h2,
+.card-header h3 {
+  color: #fff;
+  margin: 0;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, #1565c0, #1976d2);
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  padding: .5rem 1.5rem;
+  transition: transform .15s, box-shadow .15s;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(21,101,192,.35);
+  background: linear-gradient(135deg, #1976d2, #1e88e5);
+  border: none;
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* ── Form controls ───────────────────────────────────────── */
+.form-control {
+  border-radius: 8px;
+  border: 1.5px solid #cfd8e3;
+  transition: border-color .2s, box-shadow .2s;
+}
+.form-control:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25,118,210,.15);
+}
+
+/* ── Sentiment badges ────────────────────────────────────── */
+.badge-positive { background: #1b5e20; color: #fff; }
+.badge-negative { background: #b71c1c; color: #fff; }
+.badge-neutral  { background: #546e7a; color: #fff; }
+
+/* ── Tables ──────────────────────────────────────────────── */
+.table thead th {
+  background: #e3eaf5;
+  color: #1a237e;
+  font-weight: 600;
+  border-bottom: 2px solid #c5cae9;
+}
+.table-active td { background: #e8edf5 !important; font-weight: 700; }
+
+/* ── Radio groups ────────────────────────────────────────── */
+.form-check-label,
+.radio-inline {
+  margin-right: .75rem;
+  cursor: pointer;
+}
+
+/* ── Section divider ─────────────────────────────────────── */
+hr {
+  border-color: #e0e6ef;
+}
+
+/* ── Pagination ──────────────────────────────────────────── */
+.pagination .page-link {
+  color: #1565c0;
+  border-color: #c5cae9;
+}
+.pagination .page-item.active .page-link {
+  background: #1565c0;
+  border-color: #1565c0;
+}
+
+/* ── Progress bars ───────────────────────────────────────── */
+.progress { border-radius: 8px; height: 1.1rem; }
+.progress-bar { font-size: .78rem; font-weight: 600; }
+
+/* ── Scrollbar (webkit) ──────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f0f4f8; }
+::-webkit-scrollbar-thumb { background: #90a4ae; border-radius: 3px; }

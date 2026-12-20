@@ -461,3 +461,30 @@ Run in numeric order to reproduce the data files from scratch:
 Distinct from the Django `requirements.txt`. See
 `data-preprocessing/requirements.txt` for the notebook-side dependencies
 (`pandas`, `ckip-transformers`, `requests`, `beautifulsoup4`, etc.).
+
+## MongoDB Version (this branch: `mongodb-version`)
+
+This branch refactors the data layer from per-app CSV files to a shared **MongoDB** backend.
+The `main` branch keeps the original CSV-based version.
+
+| Change | Where |
+|---|---|
+| Shared connection helper + collection constants | `website_configs/mongo_utils.py` |
+| One-shot CSV → MongoDB importer | `import_csv_to_mongo.py` |
+| Auto-start / health check of a local MongoDB | `mongo_bootstrap.py` |
+| Stream app stores payloads in Mongo (fallback: Django ORM) | `app_stream/data_store.py`, `app_stream/management/commands/import_stream_csv.py` |
+| All `views.py` read from collections (e.g. `news_articles`, `news_bert`, `top_keywords`, `top_ner`) | `app_*/views.py` |
+| Launchers | `run_web.bat`, `run_web_mongo.bat` |
+
+Quick start:
+
+```bash
+pip install pymongo
+python import_csv_to_mongo.py        # load the CSV datasets into MongoDB (127.0.0.1:27017)
+python manage.py runserver           # or run_web_mongo.bat on Windows
+```
+
+Environment variables: `MONGODB_URI` (default `mongodb://127.0.0.1:27017`), `MONGODB_DB` (default `website_news_analysis`),
+`MONGODB_COLLECTION` (default `stream_payload`).
+
+Not included here: the fine-tuned BERT weights `app_sentiment_bert/my-best-model/pytorch_model.bin` (46 MB) and the local `db.sqlite3`.

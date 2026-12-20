@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>輿情分析平台</title>
+    <title>關鍵字排行</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
@@ -21,10 +21,12 @@
             {%include 'navbar.html'%}
 
 
-            <div class="col-lg-12">
-                <h1>各類新聞最熱門的關鍵詞</h1>
-                <p>熱門度分析:可以了解新聞關注那些重要的東東</p>
-            </div>
+            <div class="col-lg-12 mb-3">
+  <div class="page-header">
+    <h1>各類新聞最熱門的關鍵詞</h1>
+    <p>熱門度分析:可以了解新聞關注那些重要的東東</p>
+  </div>
+</div>
 
             <!-- 新聞類別選單------------------------------->
             <div class="col-lg-6 mb-2">
@@ -109,9 +111,6 @@
         </div> <!-- row結束-->
     </div> <!-- container結束-->
 
-</body>
-
-</html>
 
 <!-- chartjs圖js-->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
@@ -155,8 +154,8 @@
             type: "POST",
 
             //url: "/topword/api_get_cate_topword/",
-            url: "http://127.0.0.1:8000/topword/api_get_cate_topword/",
-            //url: "http://163.18.23.21:8000/topword/api_get_cate_topword/",
+            url: "api_get_cate_topword/",
+            ,
             //url: "api_get_cate_topword/", //Not recommended!
 
             data: {
@@ -270,3 +269,5 @@
     //console.log(document);
     //console.log(window);
 </script>
+</body>
+</html>

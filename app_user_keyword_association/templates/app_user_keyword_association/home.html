@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>輿情分析平台</title>
+    <title>相關詞查詢</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
@@ -18,12 +18,14 @@
     <div class="container">
       <div class="row">
         {% include 'navbar.html' %}
-        <div class="col-lg-12">
-          <h1>全文檢索與你關心的關鍵詞關聯分析</h1>
-          <p>
+        <div class="col-lg-12 mb-3">
+  <div class="page-header">
+    <h1>全文檢索與你關心的關鍵詞關聯分析</h1>
+    <p>
             對你想要了解的議題進行全文檢索，找出有哪些詞與你的關鍵詞一起出現?
           </p>
-        </div>
+  </div>
+</div>
 
         <div class="col-lg-6 mb-2">
           <!-- 輸入條件區塊開始 -->
@@ -216,11 +218,8 @@
         <!-- 區塊結束-->
       </div>
     </div>
-  </body>
-</html>
-
-<!-- chartjs-->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+  <!-- chartjs-->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
 
 <!-- cloud chart
 Here is the cloud chart script.
@@ -461,3 +460,5 @@ src="https://rawgit.com/jasondavies/d3-cloud/master/build/d3.layout.cloud.js">
     } //draw
   } //drawCloud()
 </script>
+</body>
+</html>

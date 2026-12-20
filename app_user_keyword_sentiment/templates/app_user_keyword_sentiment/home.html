@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>輿情分析平台</title>
+    <title>情緒趨勢</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
@@ -18,10 +18,12 @@
     <div class="container">
       <div class="row">
         {% include 'navbar.html' %}
-        <div class="col-lg-12">
-          <h1>你關心的關鍵詞的情緒分析</h1>
-          <p>可以了解媒體對該關鍵詞的情緒程度</p>
-        </div>
+        <div class="col-lg-12 mb-3">
+  <div class="page-header">
+    <h1>你關心的關鍵詞的情緒分析</h1>
+    <p>可以了解媒體對該關鍵詞的情緒程度</p>
+  </div>
+</div>
         <div class="col-lg-6 mb-2">
           <!-- 輸入條件區塊開始 -->
           <div class="card">
@@ -189,13 +191,8 @@
         <!-- 區塊結束-->
       </div>
     </div>
-  </body>
-</html>
-<!-- java scrip通常寫在網頁最後面，等頁面初始化之後才會執行-->
-<!-- jQuery指令用到的js-->
-<script src="https://code.jquery.com/jquery-3.1.0.min.js"></script>
-<!-- chartjs圖js-->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+  <!-- chartjs圖js-->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
 <!-- 程式碼區 -->
 <script>
   call_ajax();
@@ -364,5 +361,6 @@
     //    linechart.destroy();
     return new Chart(linechartElem, chart_spec);
   }
-
 </script>
+</body>
+</html>

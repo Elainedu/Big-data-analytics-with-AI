@@ -1,61 +1,69 @@
+from pathlib import Path
+
+from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
-from transformers import BertTokenizer, BertForSequenceClassification
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
-
-# We don't use GPU
-#import os
-#os.environ['CUDA_VISIBLE_DEVICES'] = '-1'
-
-# Load model and tokenizer from local
-# model_path = "app_sentiment_bert/my-best-model"
-# model = BertForSequenceClassification.from_pretrained(model_path, num_labels=2)
-# reload our model/tokenizer. Optional, only usable when in Python files instead of notebooks
-# tokenizer = BertTokenizer.from_pretrained(model_path)
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 
-# Load model and tokenizer from huggingface
-# https://huggingface.co/clhuang
-model = AutoModelForSequenceClassification.from_pretrained("clhuang/albert-sentiment")
-tokenizer = AutoTokenizer.from_pretrained("clhuang/albert-sentiment") #from huggingface
+LOCAL_MODEL_PATH = Path(__file__).resolve().parent / "my-best-model"
+REMOTE_MODEL_ID = "clhuang/albert-sentiment"
+model = None
+tokenizer = None
 
-# home
+
+def _load_model_and_tokenizer():
+    if LOCAL_MODEL_PATH.exists():
+        try:
+            model = AutoModelForSequenceClassification.from_pretrained(str(LOCAL_MODEL_PATH))
+            tokenizer = AutoTokenizer.from_pretrained(str(LOCAL_MODEL_PATH))
+            print("Loaded sentiment model from local path: {}".format(LOCAL_MODEL_PATH))
+            return model, tokenizer
+        except Exception as exc:
+            print("Local sentiment model load failed, fallback to HuggingFace: {}".format(exc))
+
+    model = AutoModelForSequenceClassification.from_pretrained(REMOTE_MODEL_ID)
+    tokenizer = AutoTokenizer.from_pretrained(REMOTE_MODEL_ID)
+    print("Loaded sentiment model from HuggingFace: {}".format(REMOTE_MODEL_ID))
+    return model, tokenizer
+
+
+def _get_model_and_tokenizer():
+    global model
+    global tokenizer
+    if model is None or tokenizer is None:
+        model, tokenizer = _load_model_and_tokenizer()
+    return model, tokenizer
+
+
 def home(request):
     return render(request, "app_sentiment_bert/home.html")
 
-# api get sentiment score
+
 @csrf_exempt
 def api_get_sentiment(request):
-    
-    new_text = request.POST.get('input_text')
-    #new_text = request.POST['input_text']
-    print(new_text)
-
-    # See the content_type and body從前端送過來的資料格式
-    print(request.content_type)
-    print(request.body) # byte format
-
-    sentiment_prob = get_sentiment_proba(new_text)
-
+    input_text = request.POST.get("input_text", "")
+    sentiment_prob = get_sentiment_proba(input_text)
     return JsonResponse(sentiment_prob)
 
-# Define prediction function 
-# get sentiment probability
+
 def get_sentiment_proba(text):
-    max_length=200
-    # prepare our text into tokenized sequence
-    inputs = tokenizer(text, padding=True, truncation=True, max_length=max_length, return_tensors="pt")
-    # perform inference to our model
-    outputs = model(**inputs)
-    # get output probabilities by doing softmax
-    probs = outputs[0].softmax(1)
+    loaded_model, loaded_tokenizer = _get_model_and_tokenizer()
 
-    response = {'Negative': round(float(probs[0, 0]), 2), 'Positive': round(float(probs[0, 1]), 2)}
-    # executing argmax function to get the candidate label
-    #return probs.argmax()
-    return response
+    max_length = 200
+    inputs = loaded_tokenizer(
+        text,
+        padding=True,
+        truncation=True,
+        max_length=max_length,
+        return_tensors="pt",
+    )
+    with torch.no_grad():
+        outputs = loaded_model(**inputs)
+        probs = outputs.logits.softmax(dim=1).detach()
 
-
-
-print("Loading app bert sentiment classification.")
+    return {
+        "Negative": round(float(probs[0, 0]), 2),
+        "Positive": round(float(probs[0, 1]), 2),
+    }

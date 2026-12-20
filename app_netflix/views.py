@@ -1,20 +1,19 @@
-from django.http import JsonResponse
+import json
+
 from django.shortcuts import render
-import pandas as pd
 
-def load_data_netflix():
-    # Read data from csv file
-    df_data = pd.read_csv('app_netflix\dataset\chen_shih_chung_data.csv',sep=',')
-    global response
-    response = dict(list(df_data.values))
-    del df_data
+from website_configs.mongo_utils import get_collection, COL_NETFLIX
 
-# load data
-load_data_netflix()
-
-#print(response)
 
 def home(request):
-    return render(request,'app_netflix/home.html', response)
+    col  = get_collection(COL_NETFLIX)
+    docs = list(col.find({}, {'_id': 0}))
+    context = {}
+    for doc in docs:
+        key = doc.get('name', '')
+        val = doc.get('value')
+        context[key] = json.dumps(val, ensure_ascii=False)
+    return render(request, 'app_netflix/home.html', context)
 
-print('app_netflix was loaded!')
+
+print("app_netflix loaded (MongoDB)")

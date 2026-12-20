@@ -1,77 +1,101 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/theme.css' %}">
+
 <div class="col-lg-12 mb-2">
-    <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #e3f2fd;">
-        <a class="navbar-brand" href="#">輿情大數據</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-                aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <a class="navbar-brand font-weight-bold" href="/">新聞輿情分析平台</a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-toggle="collapse"
+      data-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav mr-auto w-100">
 
-            <ul class="navbar-nav mr-auto">
-              
+        <!-- 排行榜 -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="dropdownRanking" role="button"
+             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            排行榜
+          </a>
+          <div class="dropdown-menu" aria-labelledby="dropdownRanking">
+            <h6 class="dropdown-header">現在什麼最熱門？</h6>
+            <a class="dropdown-item" href="{% url 'app_top_keyword:home' %}">關鍵字排行</a>
+            <a class="dropdown-item" href="{% url 'app_top_person:home' %}">人物排行</a>
+            <a class="dropdown-item" href="{% url 'app_top_ner:home' %}">詞彙類型排行</a>
+            <a class="dropdown-item" href="{% url 'app_top_yesterday:home' %}">昨日熱搜</a>
+          </div>
+        </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'app_top_keyword:home' %}">熱門關鍵詞分析</a>
-                </li>
+        <!-- 關鍵字追蹤 -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="dropdownTrack" role="button"
+             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            關鍵字追蹤
+          </a>
+          <div class="dropdown-menu" aria-labelledby="dropdownTrack">
+            <h6 class="dropdown-header">輸入你想追蹤的詞</h6>
+            <a class="dropdown-item" href="{% url 'app_user_keyword:home' %}">聲量趨勢</a>
+            <a class="dropdown-item" href="{% url 'namespace_user_keyword_association:home' %}">相關詞查詢</a>
+            <a class="dropdown-item" href="{% url 'namespace_user_keyword_sentiment:home' %}">情緒趨勢</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="{% url 'app_top_research:home' %}">新聞全文搜尋</a>
+          </div>
+        </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'app_top_person:home' %}">熱門人物排行分析</a>
-                </li>
+        <!-- AI 分析 -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="dropdownAI" role="button"
+             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            AI 分析
+          </a>
+          <div class="dropdown-menu" aria-labelledby="dropdownAI">
+            <h6 class="dropdown-header">AI 驅動的深度分析</h6>
+            <a class="dropdown-item" href="{% url 'namespace_sentiment_bert:home' %}">文字情緒判斷</a>
+            <a class="dropdown-item" href="{% url 'app_correlation:home' %}">兩詞相關性分析</a>
+            <a class="dropdown-item" href="{% url 'namespace_news_rcmd_bert:home' %}">相似新聞推薦</a>
+          </div>
+        </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'app_top_ner:home' %}">NER熱門分析</a>
-                </li>
+        <!-- 平台聲量 -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="dropdownPlatform" role="button"
+             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            平台聲量
+          </a>
+          <div class="dropdown-menu" aria-labelledby="dropdownPlatform">
+            <h6 class="dropdown-header">媒體報導量觀察</h6>
+            <a class="dropdown-item" href="{% url 'app_stream:home' %}">串流平台比較</a>
+            <a class="dropdown-item" href="{% url 'app_netflix:home' %}">人物媒體聲量</a>
+          </div>
+        </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'app_top_yesterday:home' %}">每月最夯電影</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'app_top_research:home' %}">查詢摘要</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{%url 'app_user_keyword:home' %}">分析關鍵詞熱度分析</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'namespace_user_keyword_association:home' %}">全文檢索與關聯新聞分析</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'namespace_sentiment_bert:home' %}"
-                      >新聞或文章情緒分類</a>
-                  </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'namespace_user_keyword_sentiment:home' %}">你的關鍵詞情緒分析</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'app_stream:home' %}">串流平台比較</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'app_netflix:home' %}">Netflix聲量</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'app_correlation:home' %}">線性關係</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'namespace_news_rcmd_bert:home' %}">新聞瀏覽與新聞推薦</a>
-                </li> 
-
-                
-
-                
-
-               
-
-               
-
-            </ul>
-
-        </div>
-    </nav>
+      </ul>
+    </div>
+  </nav>
 </div>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const currentPath = window.location.pathname;
+
+    document.querySelectorAll(".navbar .dropdown-item").forEach(function (item) {
+      const href = item.getAttribute("href");
+      if (href && currentPath.indexOf(href) === 0) {
+        item.classList.add("active");
+        const parentDropdown = item.closest(".nav-item.dropdown");
+        if (parentDropdown) {
+          parentDropdown.classList.add("active");
+        }
+      }
+    });
+  });
+</script>

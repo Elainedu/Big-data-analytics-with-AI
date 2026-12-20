@@ -1,113 +1,102 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <title>輿情分析平台</title>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet"
-              href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-    </head>
-    <body>
-        <div class="container">
-            <div class="row">
-                {% include 'navbar.html' %}
-                <div class="col-lg-12">
-                    <h1>文章情緒判斷系統</h1>
-                    <p>
-                        BERT模型是Google開發的語言模型(Language Model)，該模型是從海量語料庫文字(維基百科等)訓練得到的字向量(word vectors)表達，蘊含有文字語意，在NLP文字理解任務中得到史無前例的進展，此處將其應用於情緒分類任務。
-                    </p>
-                </div>
-                <!-- row card -->
-                <div class="col-lg-6 mb-2">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>情緒分類器</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label for="textarea_content">輸入一段帶有情緒的文字...</label>
-                                <textarea class="form-control"
-                                          id="textarea_content"
-                                          name="textarea_text"
-                                          rows="6">蘋果不好吃</textarea>
-                            </div>
-                            <button type="button" class="btn btn-primary" id="btn_deep">BERT深度模型</button>
-                        </div>
-                    </div>
-                </div>
-                <!-- column -->
-                <!-- Show sentiment score (probability) -->
-                <div class="col-lg-6 mb-2">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="h6 text-uppercase mb-0">判讀結果</h3>
-                        </div>
-                        <div class="card-body">
-                            <!-- Show sentiment score (probability) -->
-                            <ul id="show_sentiment_proba">
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <!-- column -->
-            </div>
+<html lang="zh-Hant">
+<head>
+  <title>文字情緒判斷</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" />
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <div class="row">
+    {% include 'navbar.html' %}
+
+    <div class="col-lg-12 mb-3">
+      <h1 class="mb-1">文字情緒判斷</h1>
+      <p class="text-muted mb-0">貼上一段中文文字，BERT 模型會預測這段話偏正面還是負面。</p>
+    </div>
+
+    <!-- 輸入區 -->
+    <div class="col-lg-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="h6 text-uppercase mb-0">輸入文字</h2></div>
+        <div class="card-body d-flex flex-column">
+          <textarea class="form-control flex-grow-1 mb-3" id="textarea_content" rows="7"
+                    placeholder="輸入一段帶有情緒的文字...">高級餐廳，服務好，食物美味</textarea>
+          <button type="button" class="btn btn-primary" id="btn_deep">
+            <span id="btnSpinner" class="spinner-border spinner-border-sm mr-1 d-none" role="status" aria-hidden="true"></span>
+            分析情緒
+          </button>
+          <small class="form-text text-muted mt-2">
+            模型首次分析可能需要數秒載入，請稍候。
+          </small>
         </div>
-    </body>
-</html>
-<!-- Here are our javascript code -->
+      </div>
+    </div>
+
+    <!-- 結果區 -->
+    <div class="col-lg-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="h6 text-uppercase mb-0">判斷結果</h2></div>
+        <div class="card-body" id="resultArea">
+          <p class="text-muted mb-0">點擊「分析情緒」後，結果會顯示在此。</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <script>
+  $('#btn_deep').on('click', function () {
+    const text = $('#textarea_content').val().trim();
+    if (!text) { alert('請輸入文字'); return; }
 
-    // default text 
-    $('#textarea_content').val("高級餐廳，服務好, 食物美味");
+    $('#btn_deep').prop('disabled', true);
+    $('#btnSpinner').removeClass('d-none');
+    $('#resultArea').html('<p class="text-muted">分析中，請稍候...</p>');
 
-    const target_div = document.getElementById("show_sentiment_proba");
+    $.ajax({
+      type: 'POST',
+      url: 'api_get_sentiment/',
+      data: { input_text: text },
+      timeout: 30000,
+      success: function (res) {
+        $('#btn_deep').prop('disabled', false);
+        $('#btnSpinner').addClass('d-none');
 
-    //-- btn_deep on click event
-    $('#btn_deep').on('click', function (e) {
-        call_ajax();
+        const pos = parseFloat(res.Positive || 0);
+        const neg = parseFloat(res.Negative || 0);
+        const posPct = Math.round(pos * 100);
+        const negPct = Math.round(neg * 100);
+
+        let verdict, badgeClass;
+        if (posPct >= 60) { verdict = '正面'; badgeClass = 'badge-success'; }
+        else if (negPct >= 60) { verdict = '負面'; badgeClass = 'badge-danger'; }
+        else { verdict = '中性'; badgeClass = 'badge-secondary'; }
+
+        $('#resultArea').html(
+          '<h3 class="mb-3">判斷結果：<span class="badge ' + badgeClass + ' ml-1">' + verdict + '</span></h3>' +
+          '<p class="mb-1"><strong>正面機率：</strong>' + posPct + '%</p>' +
+          '<div class="progress mb-3">' +
+          '  <div class="progress-bar bg-success" style="width:' + posPct + '%">' + posPct + '%</div>' +
+          '</div>' +
+          '<p class="mb-1"><strong>負面機率：</strong>' + negPct + '%</p>' +
+          '<div class="progress">' +
+          '  <div class="progress-bar bg-danger" style="width:' + negPct + '%">' + negPct + '%</div>' +
+          '</div>'
+        );
+      },
+      error: function () {
+        $('#btn_deep').prop('disabled', false);
+        $('#btnSpinner').addClass('d-none');
+        $('#resultArea').html('<p class="text-danger">分析失敗，請稍後再試。</p>');
+      }
     });
-
-    //--ajax function for getting sentimental score
-    function call_ajax() {
-        const input_text = $('#textarea_content').val();
-        console.log(input_text);
-        target_div.innerHTML = ''; //顯示區先要清空
-        $.ajax({
-            type: "POST",
-            // way #1: url path
-            url: "api_get_sentiment/",
-            // way #2: call the API 
-            // url: "http://127.0.0.1:8000/sentiment/api_get_sentiment/",
-            // way #3: call the internet API provided by others
-            // url: "http://163.18.23.21:8000/sentiment/api_get_sentiment/",
-
-            data: {
-                "input_text": input_text,
-            },
-            success: function (received) {
-                //show sentiment score:
-
-                $('#show_sentiment_proba').append("<li>負向機率:" + received.Negative + "</li>");
-                //target_div.innerHTML += "<li>負向機率:" + item.Negative + "</li>";
-                //用這樣寫也可以塞入一段HTML碼
-                target_div.innerHTML += "<li>正向機率:" + received["Positive"] + "</li>";
-
-
-                //也可以這樣顯示
-                for (key in received)
-                {
-                    $('#show_sentiment_proba').append(key +":"+ received[key]+" ")
-                    //console.log(key);
-                    //console.log(received[key]);
-                }
-
-
-            } //function
-        }); //ajax
-
-    } //ajax function
-
+  });
 </script>
+</body>
+</html>

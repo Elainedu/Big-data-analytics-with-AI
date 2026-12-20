@@ -1,119 +1,92 @@
+import re
+from collections import defaultdict
+from datetime import datetime, timedelta
+
 from django.http import JsonResponse
 from django.shortcuts import render
-import pandas as pd
-from datetime import datetime, timedelta
-from scipy import stats 
-
 from django.views.decorators.csrf import csrf_exempt
+from scipy import stats
 
-
-def load_data_correlation():
-    # Read data from csv file
-    global df
-    df = pd.read_csv(
-        'app_correlation/dataset/news_dataset_preprocessed_for_django.csv', sep='|')
-
-
-# load data
-load_data_correlation()
+from website_configs.mongo_utils import get_collection, COL_NEWS_SENTI as COL_NEWS
 
 
 def home(request):
     return render(request, 'app_correlation/home.html')
 
 
-# csrf_exempt is used for POST
-# 單獨指定這一支程式忽略csrf驗證
 @csrf_exempt
 def api_get_corr_data(request):
+    userkey1 = request.POST.get('userkey1', '').split()
+    userkey2 = request.POST.get('userkey2', '').split()
+    weeks    = int(request.POST.get('weeks', 12))
+    cond     = request.POST.get('cond', 'or')
 
-    # (1) get keywords, category, condition, and weeks passed from frontend
-    userkey1 = request.POST['userkey1']
-    userkey2 = request.POST['userkey2']
-    print(userkey2)
-    print(type(userkey2))
+    pearson_coef, p_value, a_xy, b_xy = _get_correlation(userkey1, userkey2, weeks, cond)
 
-    userkey1 = userkey1.split()
-    userkey2 = userkey2.split()
-
-    pearson_coef, p_value, a_line_xy_data, b_line_xy_data = get_correlation_data(userkey1,
-        userkey2, weeks=12)
-
-    response = {
-        'pearson_coef': pearson_coef,
-        'p_value': p_value,
-        'a_line_xy_data': a_line_xy_data,
-        'b_line_xy_data': b_line_xy_data
-    }
-    return JsonResponse(response)
+    return JsonResponse({
+        'pearson_coef':   pearson_coef,
+        'p_value':        p_value,
+        'a_line_xy_data': a_xy,
+        'b_line_xy_data': b_xy,
+    })
 
 
-def get_correlation_data(queryA, queryB, weeks=12):
-    a_line_xy_data, a_freq_data = get_keyword_occurrence_time_series(
-        queryA, weeks)
-    b_line_xy_data, b_freq_data = get_keyword_occurrence_time_series(
-        queryB, weeks)
+def _date_range(col, weeks):
+    latest = col.find_one(sort=[('date', -1)])
+    if not latest:
+        return None, None
+    end_date   = latest['date']
+    start_date = (datetime.strptime(end_date, '%Y-%m-%d') - timedelta(weeks=weeks)).strftime('%Y-%m-%d')
+    earliest   = col.find_one(sort=[('date', 1)])
+    if earliest:
+        start_date = max(start_date, earliest['date'])
+    return start_date, end_date
+
+
+def _keyword_timeseries(col, keywords, cond, weeks):
+    start_date, end_date = _date_range(col, weeks)
+    if not start_date:
+        return [], []
+
+    query = {'date': {'$gte': start_date, '$lte': end_date}}
+    if keywords:
+        if cond == 'and':
+            query['$and'] = [{'content': {'$regex': re.escape(kw)}} for kw in keywords]
+        else:
+            pattern = '|'.join(re.escape(kw) for kw in keywords)
+            query['content'] = {'$regex': pattern}
+
+    docs = list(col.find(query, {'_id': 0, 'date': 1}))
+
+    # build full date axis
+    start_dt = datetime.strptime(start_date, '%Y-%m-%d')
+    end_dt   = datetime.strptime(end_date,   '%Y-%m-%d')
+    all_dates = []
+    cur = start_dt
+    while cur <= end_dt:
+        all_dates.append(cur.strftime('%Y-%m-%d'))
+        cur += timedelta(days=1)
+
+    counts = defaultdict(int)
+    for doc in docs:
+        counts[doc['date']] += 1
+
+    xy   = [{'x': d, 'y': counts[d]} for d in all_dates]
+    yval = [counts[d] for d in all_dates]
+    return xy, yval
+
+
+def _get_correlation(keys1, keys2, weeks, cond):
+    col = get_collection(COL_NEWS)
+    a_xy, a_y = _keyword_timeseries(col, keys1, cond, weeks)
+    b_xy, b_y = _keyword_timeseries(col, keys2, cond, weeks)
 
     try:
-        pearson_coef, p_value = stats.pearsonr(a_freq_data, b_freq_data)
-        # person = np.corrcoef(y_A, y_B)[0,1]
-    except:
-        return None
+        pearson_coef, p_value = stats.pearsonr(a_y, b_y)
+    except Exception:
+        pearson_coef, p_value = 0.0, 1.0
 
-    pearson_coef = round(pearson_coef,3)
-    p_value = round(p_value,5)
-
-    return pearson_coef, p_value, a_line_xy_data, b_line_xy_data
-
-def get_keyword_occurrence_time_series(query_keywords, cond='or', weeks=12):
-    # end_date
-    end_date = df.date.max()
-    # start date
-    start_date_delta = (datetime.strptime(end_date, '%Y-%m-%d').date() - timedelta(weeks=weeks)).strftime('%Y-%m-%d')
-    start_date_min = df.date.min()
-    # set start_date as the larger one from the start_date_delta and start_date_min
-    start_date = max(start_date_delta,   start_date_min)
-
-    # (1) proceed filtering: a duration of a period of time
-    # 期間條件
-    period_condition = (df.date >= start_date) & (df.date <= end_date) 
-
-    # (2) proceed filtering: news category
-    # and or 條件
-    if (cond == 'and'):
-        # query keywords condition使用者輸入關鍵字條件and
-        condition = period_condition & df.content.apply(lambda text: all((qk in text) for qk in query_keywords)) #寫法:all()
-    else:
-        # query keywords condition使用者輸入關鍵字條件
-        condition = period_condition & df.content.apply(lambda text: any((qk in text) for qk in query_keywords)) #寫法:any()
-
-    # condiction is a list of True or False boolean value
-    df_query = df[condition]
-
-    query_freq = pd.DataFrame({'date_index':pd.to_datetime( df_query.date ),'freq':[1 for _ in range(len(df_query))]})
+    return round(float(pearson_coef), 3), round(float(p_value), 5), a_xy, b_xy
 
 
-    # 開始時間、結束時間兩項必須也加入到query_freq，計算次數時才會有完整的時間軸，否則時間軸長度會因為新聞時間不同，導致時間軸不一致
-    dt_start_date = datetime.strptime(start_date, '%Y-%m-%d')
-    dt_end_date = datetime.strptime(end_date, '%Y-%m-%d')    
-    
-    
-    query_freq = pd.concat([query_freq, pd.DataFrame({'date_index': [dt_start_date], 'freq': [0]})])
-    query_freq = pd.concat([query_freq, pd.DataFrame({'date_index': [dt_end_date], 'freq': [0]})])
-    
-    #query_freq = query_freq.append({'date_index': dt_start_date, 'freq': 0}, ignore_index=True)
-    #query_freq = query_freq.append({'date_index': dt_end_date, 'freq': 0}, ignore_index=True)
-
-    freq_data = query_freq.groupby(pd.Grouper(key='date_index', freq='D')).sum()
-
-    freq_data.reset_index(inplace=True)
-
-    # 只有y, 沒有時間變數x
-    y_freq_data = freq_data.freq.to_list()
-    # 有時間變數x,y
-    line_xy_data = [{'x':date.strftime('%Y-%m-%d'),'y':freq} for date, freq in zip(freq_data.date_index,freq_data.freq)]
-
-    return line_xy_data, y_freq_data
-
-
-print('app_correlation was loaded!')
+print("app_correlation loaded (MongoDB)")

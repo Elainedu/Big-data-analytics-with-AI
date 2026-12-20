@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>Netflix 聲量觀察</title>
+    <title>人物媒體聲量</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
@@ -21,10 +21,12 @@
       <div class="row">
         {% include 'navbar.html' %}
 
-        <div class="col-lg-12">
-          <h1>Netflix聲量觀察</h1>
-          <p>你關心的人事物</p>
-        </div>
+        <div class="col-lg-12 mb-3">
+  <div class="page-header">
+    <h1>Netflix聲量觀察</h1>
+    <p>你關心的人事物</p>
+  </div>
+</div>
 
         <!-- 顯示區塊-->
         <div class="col-lg-6 mb-2">
@@ -94,15 +96,10 @@
       <!-- row結束-->
     </div>
     <!-- container結束-->
-  </body>
-</html>
-<!-- jQuery指令用到的js-->
-<script src="https://code.jquery.com/jquery-3.1.0.min.js"></script>
-<!-- 繪製line chart會用到，必須在chartjs之前先載入 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
-
-<!-- chartjs圖js-->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+  <!-- 繪製line chart會用到，必須在chartjs之前先載入 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
+  <!-- chartjs圖js-->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
 
 <script>
   // 字串格式函數 先載入 讓後面的程式可以使用
@@ -315,3 +312,5 @@
     return "rgba(" + r + "," + g + "," + b + ", 0.3)";
   }
 </script>
+</body>
+</html>

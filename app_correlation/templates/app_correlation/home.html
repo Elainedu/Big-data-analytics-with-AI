@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>資料趨勢關聯分析</title>
+    <title>兩詞相關性分析</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
@@ -21,10 +21,12 @@
       <div class="row">
         {% include 'navbar.html' %}
 
-        <div class="col-lg-12">
-          <h1>檢查兩組聲量序列資料是否存在線性關係</h1>
-          <p>相關分析:計算各組關鍵字的每日聲量(被報導的篇數)，除可看出各組的人氣變化外，也可比較兩組的走勢是否相似會背離，或者無關，計算其相關係數，洞悉察覺出兩組關鍵字事件或人物之間是否有相關。</p>
-        </div>
+        <div class="col-lg-12 mb-3">
+  <div class="page-header">
+    <h1>檢查兩組聲量序列資料是否存在線性關係</h1>
+    <p>相關分析:計算各組關鍵字的每日聲量(被報導的篇數)，除可看出各組的人氣變化外，也可比較兩組的走勢是否相似會背離，或者無關，計算其相關係數，洞悉察覺出兩組關鍵字事件或人物之間是否有相關。</p>
+  </div>
+</div>
 
         
         <!-- 輸入條件區塊開始 -->
@@ -225,15 +227,10 @@
       <!-- row結束-->
     </div>
     <!-- container結束-->
-  </body>
-</html>
-<!-- jQuery指令用到的js-->
-<script src="https://code.jquery.com/jquery-3.1.0.min.js"></script>
-<!-- 繪製line chart會用到，必須在chartjs之前先載入 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
-
-<!-- chartjs圖js-->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+  <!-- 繪製line chart會用到，必須在chartjs之前先載入 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
+  <!-- chartjs圖js-->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
 
 
 <script>
@@ -456,7 +453,8 @@
     var r = Math.floor(Math.random() * 255);
     var g = Math.floor(Math.random() * 255);
     var b = Math.floor(Math.random() * 255);
-    return "rgba(" + r + "," + g + "," + b + ", 0.2)"; 
+    return "rgba(" + r + "," + g + "," + b + ", 0.2)";
   }
 </script>
-s
+</body>
+</html>

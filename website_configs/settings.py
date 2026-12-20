@@ -79,6 +79,7 @@ WSGI_APPLICATION = 'website_configs.wsgi.application'
 
 DATABASES = {
     'default': {
+        # Django relational metadata DB (auth/admin/session/migrations).
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
     }
@@ -123,6 +124,21 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
 
 # 允許所有跨站請求 跨域資源共享
 CORS_ORIGIN_ALLOW_ALL = True
+
+
+# Stream data backend for app_stream payload.
+# - mongodb: read/write stream payload from MongoDB (default)
+# - sqlite: read/write stream payload from Django SQLite table
+STREAM_DATA_BACKEND = os.environ.get('STREAM_DATA_BACKEND', 'mongodb').lower()
+
+# MongoDB connection settings used when STREAM_DATA_BACKEND=mongodb.
+MONGODB_URI = os.environ.get('MONGODB_URI', 'mongodb://127.0.0.1:27017')
+MONGODB_DB = os.environ.get('MONGODB_DB', 'website_news_analysis')
+MONGODB_COLLECTION = os.environ.get('MONGODB_COLLECTION', 'stream_payload')

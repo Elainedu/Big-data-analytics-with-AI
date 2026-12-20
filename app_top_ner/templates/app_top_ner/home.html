@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>輿情分析平台</title>
+    <title>詞彙類型排行</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- bootstrap css -->
@@ -18,10 +18,12 @@
     <div class="container">
         <div class="row">
             {% include 'navbar.html' %}
-            <div class="col-lg-12">
-                <h1>熱門人物產品等命名實體分析</h1>
-                <p>哪個人物產品等被報導最多次?</p>
-            </div>
+            <div class="col-lg-12 mb-3">
+  <div class="page-header">
+    <h1>熱門人物產品等命名實體分析</h1>
+    <p>哪個人物產品等被報導最多次?</p>
+  </div>
+</div>
             <!-- query criteria col-lg-6  card -->
             <div class="col-lg-6 mb-5">
                 <div class="card">
@@ -115,10 +117,6 @@
             </div><!-- column -->
         </div> <!-- row -->
     </div> <!-- container -->
-</body>
-
-</html>
-
 
 <!-- chartjs js-->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
@@ -358,3 +356,5 @@ src="https://rawgit.com/jasondavies/d3-cloud/master/build/d3.layout.cloud.js">
 
 
 </script>
+</body>
+</html>
